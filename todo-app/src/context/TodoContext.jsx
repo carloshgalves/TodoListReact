@@ -4,32 +4,82 @@ const TodoContext = createContext();
 
 export function TodoProvider({ children }) {
   const [tasks, setTasks] = useState([
-    { id: 1, text: "Exemplo de tarefa acadêmica", completed: false }
+    { id: 1, text: "Estudar lógica de programação", completed: false }
   ]);
+  
+  const [filter, setFilter] = useState('todas');
 
-  const addTask = (taskText) => {
-    const newTask = {
-      id: Math.random(),
-      text: taskText,
-      completed: false
+  function addTask(taskText) {
+    const newTask = { 
+      id: Math.random(), 
+      text: taskText, 
+      completed: false 
     };
-    setTasks([...tasks, newTask]);
-  };
 
-  const toggleTask = (id) => {
-    const updatedTasks = tasks.map(t => {
-      if (t.id === id) {
-        return { ...t, completed: !t.completed };
+    const novaLista = [];
+    for (let i = 0; i < tasks.length; i++) {
+      novaLista.push(tasks[i]);
+    }
+    novaLista.push(newTask);
+    
+    setTasks(novaLista);
+  }
+
+  function toggleTask(id) {
+    const listaAtualizada = [];
+    
+    for (let i = 0; i < tasks.length; i++) {
+      let tarefa = tasks[i];
+      
+      if (tarefa.id === id) {
+        const tarefaEditada = {
+          id: tarefa.id,
+          text: tarefa.text,
+          completed: !tarefa.completed
+        };
+        listaAtualizada.push(tarefaEditada);
+      } else {
+        listaAtualizada.push(tarefa);
       }
-      return t;
-    });
-    setTasks(updatedTasks);
-  };
+    }
+    
+    setTasks(listaAtualizada);
+  }
 
-  const totalTasks = tasks.length;
+  function removeTask(id) {
+    const listaNova = [];
+    
+    for (let i = 0; i < tasks.length; i++) {
+      if (tasks[i].id !== id) {
+        listaNova.push(tasks[i]);
+      }
+    }
+    
+    setTasks(listaNova);
+  }
+
+  const filteredTasks = [];
+  for (let i = 0; i < tasks.length; i++) {
+    const t = tasks[i];
+    if (filter === 'concluidas' && t.completed) {
+      filteredTasks.push(t);
+    } else if (filter === 'pendentes' && !t.completed) {
+      filteredTasks.push(t);
+    } else if (filter === 'todas') {
+      filteredTasks.push(t);
+    }
+  }
 
   return (
-    <TodoContext.Provider value={{ tasks, addTask, toggleTask, totalTasks }}>
+    <TodoContext.Provider value={{ 
+      tasks, 
+      filteredTasks, 
+      addTask, 
+      toggleTask, 
+      removeTask, 
+      filter, 
+      setFilter 
+    }}>
       {children}
     </TodoContext.Provider>
   );
